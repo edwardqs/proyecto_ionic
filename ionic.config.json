@@ -1,0 +1,7 @@
+{
+  "name": "proySEM06",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
