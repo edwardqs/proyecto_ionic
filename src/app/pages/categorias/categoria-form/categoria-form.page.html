@@ -1,0 +1,92 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/pages/categorias/categoria-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Editar Categoría' : 'Nueva Categoría' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [disabled]="!categoriaForm.valid || guardando">
+        <ion-icon name="save-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading -->
+  <div *ngIf="cargando" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>{{ isEditing ? 'Cargando categoría...' : 'Preparando formulario...' }}</p>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="categoriaForm" *ngIf="!cargando">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Información de la Categoría</ion-card-title>
+        <ion-card-subtitle>Completa los datos requeridos</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Descripción -->
+        <ion-item>
+          <ion-label position="stacked">Descripción *</ion-label>
+          <ion-input
+            formControlName="descripcion"
+            placeholder="Ingresa la descripción"
+            maxlength="30"
+            counter="true">
+          </ion-input>
+        </ion-item>
+        <div *ngIf="categoriaForm.get('descripcion')?.invalid && categoriaForm.get('descripcion')?.touched" 
+             class="error-message">
+          <ion-text color="danger">
+            <small *ngIf="categoriaForm.get('descripcion')?.errors?.['required']">
+              La descripción es requerida
+            </small>
+            <small *ngIf="categoriaForm.get('descripcion')?.errors?.['maxlength']">
+              Máximo 30 caracteres
+            </small>
+          </ion-text>
+        </div>
+
+        <!-- Estado -->
+        <ion-item>
+          <ion-label position="stacked">Estado</ion-label>
+          <ion-select formControlName="estado" placeholder="Selecciona el estado">
+            <ion-select-option value="1">Activo</ion-select-option>
+            <ion-select-option value="0">Inactivo</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <div *ngIf="categoriaForm.get('estado')?.invalid && categoriaForm.get('estado')?.touched" 
+             class="error-message">
+          <ion-text color="danger">
+            <small>El estado es requerido</small>
+          </ion-text>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botones de acción -->
+    <ion-card>
+      <ion-card-content>
+        <ion-button 
+          expand="block" 
+          (click)="guardar()" 
+          [disabled]="!categoriaForm.valid || guardando">
+          <ion-icon name="save-outline" slot="start"></ion-icon>
+          {{ guardando ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear') }}
+        </ion-button>
+
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="medium" 
+          (click)="cancelar()">
+          <ion-icon name="close-outline" slot="start"></ion-icon>
+          Cancelar
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </form>
+</ion-content>

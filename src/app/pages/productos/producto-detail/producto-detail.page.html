@@ -1,0 +1,118 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/producto-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del Producto</ion-title>
+    <ion-buttons slot="end" *ngIf="producto">
+      <ion-button (click)="editarProducto()">
+        <ion-icon name="create-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando producto...</p>
+  </div>
+
+  <!-- Detalle del producto -->
+  <div *ngIf="!loading && producto">
+    <!-- Información principal -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ producto.descripcion }}</ion-card-title>
+        <ion-card-subtitle>ID: {{ producto.idproducto }}</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-row>
+          <ion-col size="12">
+            <ion-badge [color]="producto.estado === 1 ? 'success' : 'danger'" class="status-badge">
+              {{ producto.estado === 1 ? 'Activo' : 'Inactivo' }}
+            </ion-badge>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información de categoría -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Categoría</ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-item lines="none">
+          <ion-icon name="pricetag-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>
+            <h3>{{ producto.categoria?.descripcion || 'Sin categoría' }}</h3>
+            <p>ID: {{ producto.idcategoria }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Información de precio y stock -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Precio y Stock</ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <ion-row>
+          <ion-col size="6">
+            <ion-item lines="none">
+              <ion-icon name="cash-outline" slot="start" color="success"></ion-icon>
+              <ion-label>
+                <h3>Precio</h3>
+                <p class="price-text">${{ producto.precio | number:'1.2-2' }}</p>
+              </ion-label>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6">
+            <ion-item lines="none">
+              <ion-icon name="cube-outline" slot="start" color="warning"></ion-icon>
+              <ion-label>
+                <h3>Stock</h3>
+                <p [class]="getStockClass()">{{ producto.cantidad }} unidades</p>
+              </ion-label>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Acciones -->
+    <div class="ion-padding">
+      <ion-button expand="block" (click)="editarProducto()">
+        <ion-icon name="create-outline" slot="start"></ion-icon>
+        Editar Producto
+      </ion-button>
+      
+      <ion-button expand="block" fill="outline" color="danger" (click)="confirmarEliminacion()">
+        <ion-icon name="trash-outline" slot="start"></ion-icon>
+        Eliminar Producto
+      </ion-button>
+      
+      <ion-button expand="block" fill="clear" (click)="verCategoria()" *ngIf="producto.categoria">
+        <ion-icon name="eye-outline" slot="start"></ion-icon>
+        Ver Categoría
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="!loading && !producto" class="ion-text-center ion-padding">
+    <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
+    <h3>Producto no encontrado</h3>
+    <p>El producto que busca no existe o ha sido eliminado.</p>
+    <ion-button fill="outline" (click)="volverALista()">
+      <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+      Volver a la lista
+    </ion-button>
+  </div>
+</ion-content>

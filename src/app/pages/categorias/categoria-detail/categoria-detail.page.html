@@ -1,0 +1,89 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/categoria-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle de Categoría</ion-title>
+    <ion-buttons slot="end" *ngIf="categoria">
+      <ion-button (click)="editarCategoria()">
+        <ion-icon name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="confirmarEliminacion()" color="danger">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="container">
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando categoría...</p>
+    </div>
+
+    <!-- Contenido de la categoría -->
+    <div *ngIf="!loading && categoria">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ categoria.descripcion }}</ion-card-title>
+          <ion-card-subtitle>
+            <ion-badge [color]="categoria.estado === 1 ? 'success' : 'medium'">
+              {{ categoria.estado === 1 ? 'Activa' : 'Inactiva' }}
+            </ion-badge>
+          </ion-card-subtitle>
+        </ion-card-header>
+        
+        <ion-card-content>
+          <div class="info-section">
+            <h3>Información General</h3>
+            <div class="info-item">
+              <strong>ID:</strong>
+              <span>{{ categoria.idcategoria }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Descripción:</strong>
+              <span>{{ categoria.descripcion }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Estado:</strong>
+              <span [class]="categoria.estado === 1 ? 'status-active' : 'status-inactive'">
+                {{ categoria.estado === 1 ? 'Activa' : 'Inactiva' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="actions-section">
+            <h3>Acciones</h3>
+            <ion-button expand="block" fill="outline" (click)="verProductos()">
+              <ion-icon name="cube-outline" slot="start"></ion-icon>
+              Ver Productos de esta Categoría
+            </ion-button>
+            
+            <ion-button expand="block" (click)="editarCategoria()">
+              <ion-icon name="create-outline" slot="start"></ion-icon>
+              Editar Categoría
+            </ion-button>
+            
+            <ion-button expand="block" color="danger" fill="outline" (click)="confirmarEliminacion()">
+              <ion-icon name="trash-outline" slot="start"></ion-icon>
+              Eliminar Categoría
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="!loading && !categoria" class="error-container">
+      <ion-text color="danger">
+        <h2>Categoría no encontrada</h2>
+        <p>La categoría solicitada no existe o ha sido eliminada.</p>
+      </ion-text>
+      <ion-button expand="block" routerLink="/categoria-list">
+        Volver a Categorías
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

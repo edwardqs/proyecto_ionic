@@ -1,0 +1,143 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/producto-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Editar Producto' : 'Nuevo Producto' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="guardar()" [disabled]="!productoForm.valid || loading">
+        <ion-icon name="save-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>{{ isEditing ? 'Cargando producto...' : 'Guardando producto...' }}</p>
+  </div>
+
+  <!-- Formulario -->
+  <div *ngIf="!loading">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Información del Producto</ion-card-title>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <form [formGroup]="productoForm">
+          <!-- Descripción -->
+          <ion-item>
+            <ion-label position="stacked">Descripción *</ion-label>
+            <ion-input 
+              formControlName="descripcion"
+              placeholder="Ingrese la descripción del producto"
+              maxlength="40"
+              counter="true">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="productoForm.get('descripcion')?.invalid && productoForm.get('descripcion')?.touched">
+            <small *ngIf="productoForm.get('descripcion')?.errors?.['required']" color="danger">
+              La descripción es requerida
+            </small>
+            <small *ngIf="productoForm.get('descripcion')?.errors?.['maxlength']" color="danger">
+              La descripción no puede exceder 40 caracteres
+            </small>
+          </div>
+
+          <!-- Categoría -->
+          <ion-item>
+            <ion-label position="stacked">Categoría *</ion-label>
+            <ion-select 
+              formControlName="idcategoria"
+              placeholder="Seleccione una categoría">
+              <ion-select-option *ngFor="let categoria of categorias" [value]="categoria.idcategoria">
+                {{ categoria.descripcion }}
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="error-message" *ngIf="productoForm.get('idcategoria')?.invalid && productoForm.get('idcategoria')?.touched">
+            <small *ngIf="productoForm.get('idcategoria')?.errors?.['required']" color="danger">
+              La categoría es requerida
+            </small>
+          </div>
+
+          <!-- Precio -->
+          <ion-item>
+            <ion-label position="stacked">Precio *</ion-label>
+            <ion-input 
+              formControlName="precio"
+              type="number"
+              placeholder="0.00"
+              step="0.01"
+              min="0">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="productoForm.get('precio')?.invalid && productoForm.get('precio')?.touched">
+            <small *ngIf="productoForm.get('precio')?.errors?.['required']" color="danger">
+              El precio es requerido
+            </small>
+            <small *ngIf="productoForm.get('precio')?.errors?.['min']" color="danger">
+              El precio debe ser mayor a 0
+            </small>
+          </div>
+
+          <!-- Cantidad -->
+          <ion-item>
+            <ion-label position="stacked">Cantidad en Stock *</ion-label>
+            <ion-input 
+              formControlName="cantidad"
+              type="number"
+              placeholder="0"
+              min="0">
+            </ion-input>
+          </ion-item>
+          <div class="error-message" *ngIf="productoForm.get('cantidad')?.invalid && productoForm.get('cantidad')?.touched">
+            <small *ngIf="productoForm.get('cantidad')?.errors?.['required']" color="danger">
+              La cantidad es requerida
+            </small>
+            <small *ngIf="productoForm.get('cantidad')?.errors?.['min']" color="danger">
+              La cantidad debe ser mayor o igual a 0
+            </small>
+          </div>
+
+          <!-- Estado -->
+          <ion-item>
+            <ion-label position="stacked">Estado *</ion-label>
+            <ion-select formControlName="estado" placeholder="Seleccione el estado">
+              <ion-select-option [value]="1">Activo</ion-select-option>
+              <ion-select-option [value]="0">Inactivo</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <div class="error-message" *ngIf="productoForm.get('estado')?.invalid && productoForm.get('estado')?.touched">
+            <small *ngIf="productoForm.get('estado')?.errors?.['required']" color="danger">
+              El estado es requerido
+            </small>
+          </div>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botones de acción -->
+    <div class="ion-padding">
+      <ion-button 
+        expand="block" 
+        (click)="guardar()" 
+        [disabled]="!productoForm.valid || loading">
+        <ion-icon name="save-outline" slot="start"></ion-icon>
+        {{ isEditing ? 'Actualizar' : 'Guardar' }}
+      </ion-button>
+      
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        (click)="cancelar()"
+        [disabled]="loading">
+        <ion-icon name="close-outline" slot="start"></ion-icon>
+        Cancelar
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

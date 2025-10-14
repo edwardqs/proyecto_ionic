@@ -1,0 +1,94 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Categorías</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="refreshCategorias()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshCategorias($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Barra de búsqueda y filtros -->
+  <ion-card>
+    <ion-card-content>
+      <ion-searchbar 
+        placeholder="Buscar categoría..." 
+        (ionInput)="handleSearch($event)"
+        [debounce]="300">
+      </ion-searchbar>
+      
+      <ion-segment [(ngModel)]="filtroEstado" (ionChange)="filtrarPorEstado()">
+        <ion-segment-button value="todos">
+          <ion-label>Todos</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="1">
+          <ion-label>Activos</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="0">
+          <ion-label>Inactivos</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Cargando categorías...</p>
+  </div>
+
+  <!-- Lista de categorías -->
+  <ion-list *ngIf="!loading">
+    <ion-card *ngFor="let categoria of categoriasFiltradas" class="categoria-card">
+      <ion-card-header>
+        <ion-card-title>
+          {{ categoria.descripcion }}
+          <ion-badge [color]="categoria.estado === 1 ? 'success' : 'danger'" slot="end">
+            {{ categoria.estado === 1 ? 'Activo' : 'Inactivo' }}
+          </ion-badge>
+        </ion-card-title>
+        <ion-card-subtitle>ID: {{ categoria.idcategoria }}</ion-card-subtitle>
+      </ion-card-header>
+      
+      <ion-card-content>
+        <div class="button-group">
+          <ion-button fill="outline" (click)="verDetalle(categoria.idcategoria)">
+            <ion-icon name="eye-outline" slot="start"></ion-icon>
+            Ver
+          </ion-button>
+          <ion-button fill="outline" (click)="editarCategoria(categoria.idcategoria)">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Editar
+          </ion-button>
+          <ion-button fill="outline" color="danger" (click)="confirmarEliminacion(categoria)">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            Eliminar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </ion-list>
+
+  <!-- Mensaje cuando no hay categorías -->
+  <div *ngIf="!loading && categoriasFiltradas.length === 0" class="ion-text-center ion-padding">
+    <ion-icon name="folder-open-outline" size="large" color="medium"></ion-icon>
+    <h3>No hay categorías</h3>
+    <p>{{ terminoBusqueda ? 'No se encontraron resultados' : 'Agrega tu primera categoría' }}</p>
+  </div>
+
+  <!-- FAB para agregar -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="agregarCategoria()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

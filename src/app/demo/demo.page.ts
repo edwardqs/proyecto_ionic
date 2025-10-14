@@ -1,90 +1,144 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonGrid, IonRow, IonCol, IonButton, IonItemDivider, IonSearchbar, IonList, IonItem, IonLabel, IonIcon } from '@ionic/angular/standalone';
+import { 
+  IonContent, IonHeader, IonTitle, IonToolbar, IonCard, IonCardHeader, 
+  IonCardTitle, IonCardSubtitle, IonCardContent, IonButton, IonItemDivider, 
+  IonSearchbar, IonList, IonItem, IonLabel, IonIcon, IonRefresher, 
+  IonRefresherContent, IonInput 
+} from '@ionic/angular/standalone';
 import { AlertController, ToastController } from '@ionic/angular';
+import { HttpClient } from '@angular/common/http';
+
+// Interfaz para definir la estructura de una Fruta
+interface Fruta {
+  id: number;
+  nombre: string;
+  precio: number;
+  created_at?: string;
+  updated_at?: string;
+}
 
 @Component({
   selector: 'app-demo',
   templateUrl: './demo.page.html',
   styleUrls: ['./demo.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, IonGrid, IonRow, IonCol, IonButton, IonItemDivider, IonSearchbar, IonList, IonItem, IonLabel, IonIcon]
+  imports: [
+    IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, 
+    IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent, 
+    IonButton, IonItemDivider, IonSearchbar, IonList, IonItem, IonLabel, 
+    IonIcon, IonRefresher, IonRefresherContent, IonInput
+  ]
 })
 export class DemoPage implements OnInit {
-    private todasLasFrutas = ['Manzana', 'Banana', 'Fresa', 'Piña', 'Naranja', 'Mango', 'Uva', 'Limón', 'Durazno', 'Mandarina', 'Melocotón'];
-    public resultados = [...this.todasLasFrutas];
+  // URL de la API de Laravel
+  private apiUrl = 'http://127.0.0.1:8000/api/';
 
-    // Inyectamos los controladores en el constructor para poder usarlos
+  private todasLasFrutas: Fruta[] = [];
+  public resultados: Fruta[] = [];
+
   constructor(
     private alertController: AlertController,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef // Se inyecta para forzar la actualización de la vista
   ) { }
-  /**
-   * 1. Lógica para la Alerta (Alert)
-   * Las alertas son ventanas emergentes que requieren una acción del usuario.
-   */
-  async presentAlert() {
-    const alert = await this.alertController.create({
-      header: 'Alerta',
-      message: 'Este es un mensaje de alerta',
-      buttons: ['Aceptar', 'Cancelar']
-    });
-    await alert.present();
+
+  ngOnInit() {
+    this.cargarFrutas();
   }
 
-  /*
-   * 2. Lógica para el Toast
-   * Los toasts son notificaciones pequeñas y temporales que no interrumpen al usuario.
-   */
-async presentToast() {
-    const toast = await this.toastController.create({ 
-      message: '¡Operación realizada con éxito!',
-      duration: 2000, // Duración en milisegundos
-      position: 'bottom', // Puede ser 'top', 'bottom' o 'middle'
-      color: 'success'
-    });
-    await toast.present();
-  }
   /**
-   * 3. Lógica para la Barra de Búsqueda (Searchbar)
-   * Esta función se ejecuta cada vez que el usuario escribe en la barra.
+   * Obtiene la lista de frutas desde la API y actualiza la vista.
+   */
+  cargarFrutas(event?: any) {
+    this.http.get<Fruta[]>(`${this.apiUrl}frutas`).subscribe({
+      next: (data) => {
+        this.todasLasFrutas = data;
+        this.resultados = [...this.todasLasFrutas];
+        
+        // ¡LA SOLUCIÓN! Fuerza a Angular a "repintar" la pantalla con los nuevos datos.
+        this.cdr.detectChanges(); 
+
+        if (event) {
+          event.target.complete();
+        }
+      },
+      error: (err) => {
+        console.error('Error al cargar las frutas:', err);
+        this.presentToast('Error al conectar con el servidor de Laravel. ¿Está encendido?', 'danger');
+        if (event) {
+          event.target.complete();
+        }
+      }
+    });
+  }
+
+  /**
+   * Guarda una nueva fruta en la base de datos.
+   */
+  guardarNuevaFruta(nombre: string, precio: number) {
+    const fruta = { nombre, precio };
+    this.http.post<Fruta>(`${this.apiUrl}frutas`, fruta).subscribe({
+      next: () => {
+        this.presentToast('Fruta agregada con éxito!', 'success');
+        // Vuelve a cargar la lista para que incluya la nueva fruta.
+        this.cargarFrutas(); 
+      },
+      error: (err) => {
+        console.error('Error al guardar la fruta:', err);
+        this.presentToast('Error al guardar la fruta.', 'danger');
+      }
+    });
+  }
+  
+  /**
+   * Actualiza el precio (o nombre) de una fruta existente.
+   */
+  actualizarFruta(fruta: Fruta) {
+    this.http.put(`${this.apiUrl}frutas/${fruta.id}`, fruta).subscribe({
+      next: () => {
+        this.presentToast(`Precio de ${fruta.nombre} actualizado`, 'success');
+      },
+      error: (err) => {
+        console.error('Error al actualizar:', err);
+        this.presentToast('Error al actualizar el precio.', 'danger');
+        // Si hay un error, recargamos para revertir el cambio visual
+        this.cargarFrutas();
+      }
+    });
+  }
+
+  /**
+   * Filtra la lista de frutas según la entrada del buscador.
    */
   handleInput(event: any) {
-    // Obtenemos el valor escrito por el usuario
     const query = event.target.value.toLowerCase();
-    
-    // Filtramos la lista original de frutas
-    this.resultados = this.todasLasFrutas.filter(fruta => 
-      fruta.toLowerCase().indexOf(query) > -1
+    this.resultados = this.todasLasFrutas.filter(fruta =>
+      fruta.nombre.toLowerCase().indexOf(query) > -1
     );
   }
-  /**
-   * 4. Lógica para Agregar una nueva Fruta
-   * Usa una alerta con un campo de input para pedir datos al usuario.
-   */
 
+  /**
+   * Muestra una alerta para que el usuario ingrese una nueva fruta.
+   */
   async agregarFruta() {
     const alert = await this.alertController.create({
       header: 'Agregar Fruta',
       inputs: [
-        {
-          name: 'nuevaFruta',
-          type: 'text',
-          placeholder: 'Nombre de la fruta'
-        }
+        { name: 'nombre', type: 'text', placeholder: 'Nombre de la fruta' },
+        { name: 'precio', type: 'number', placeholder: 'Precio', min: 0 }
       ],
       buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel'
-        },
+        { text: 'Cancelar', role: 'cancel' },
         {
           text: 'Agregar',
           handler: (data) => {
-            if (data.nuevaFruta) {
-              this.todasLasFrutas.push(data.nuevaFruta);
-              this.resultados = [...this.todasLasFrutas];
+            if (data.nombre && data.precio) {
+              this.guardarNuevaFruta(data.nombre, data.precio);
+            } else {
+              this.presentToast('Debes ingresar nombre y precio.', 'warning');
             }
           }
         }
@@ -92,7 +146,50 @@ async presentToast() {
     });
     await alert.present();
   }
+  async confirmarEliminacion(fruta: Fruta) {
+  const alert = await this.alertController.create({
+    header: 'Confirmar eliminación',
+    message: `¿Estás seguro de que quieres eliminar "${fruta.nombre}"?`,
+    buttons: [
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+      },
+      {
+        text: 'Eliminar',
+        handler: () => {
+          this.eliminarFruta(fruta);
+        },
+      },
+    ],
+  });
 
-  ngOnInit() {
+  await alert.present();
+}
+eliminarFruta(fruta: Fruta) {
+  this.http.delete(`${this.apiUrl}frutas/${fruta.id}`).subscribe({
+    next: () => {
+      this.presentToast(`"${fruta.nombre}" ha sido eliminada.`, 'success');
+      // Refrescamos la lista para que el cambio se vea al instante
+      this.cargarFrutas();
+    },
+    error: (err) => {
+      console.error('Error al eliminar la fruta:', err);
+      this.presentToast('Error al eliminar la fruta.', 'danger');
+    }
+  });
+}
+
+  /**
+   * Muestra un mensaje temporal (toast) en la parte inferior de la pantalla.
+   */
+  async presentToast(message: string, color: string) {
+    const toast = await this.toastController.create({
+      message: message,
+      duration: 2500,
+      position: 'bottom',
+      color: color
+    });
+    await toast.present();
   }
 }

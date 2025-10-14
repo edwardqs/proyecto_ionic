@@ -1,53 +1,62 @@
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-title>Demo de Componentes</ion-title>
+    <ion-title>Frutas con Laravel</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="cargarFrutas($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
+  //card
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Componentes Ionic</ion-card-title>
-      <ion-card-subtitle>Ejemplo Práctico</ion-card-subtitle>
+      <ion-card-title>Conexión a Laravel</ion-card-title>
+      <ion-card-subtitle>Ionic + Laravel API</ion-card-subtitle>
     </ion-card-header>
     <ion-card-content>
-      Aquí estamos integrando varios componentes de Ionic para una demostración: Cards, Alerts, Toasts y Searchbar.
+      Los precios son editables. Cambia un valor y haz clic fuera del campo (o presiona Enter) para guardarlo.
     </ion-card-content>
   </ion-card>
 
-  <ion-grid>
-    <ion-row>
-      <ion-col>
-        <ion-button expand="block" (click)="presentAlert()">
-          Mostrar Alerta
-        </ion-button>
-      </ion-col>
-      <ion-col>
-        <ion-button expand="block" color="secondary" (click)="presentToast()">
-          Mostrar Toast
-        </ion-button>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-  
   <ion-item-divider></ion-item-divider>
 
-<ion-item lines="none">
-  <ion-searchbar 
-      placeholder="Buscar fruta..." 
-      (ionInput)="handleInput($event)"
-      [debounce]="250">
-  </ion-searchbar>
-  <ion-button fill="clear" slot="end" (click)="agregarFruta()">
-    <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
-  </ion-button>
-</ion-item>
+  <ion-item lines="none">
+    <ion-searchbar 
+        placeholder="Buscar fruta..." 
+        (ionInput)="handleInput($event)"
+        [debounce]="250">
+    </ion-searchbar>
+    <ion-button fill="clear" slot="end" (click)="agregarFruta()">
+      <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+    </ion-button>
+  </ion-item>
 
-  <ion-list>
-    <ion-item *ngFor="let fruta of resultados">
-      <ion-label>{{ fruta }}</ion-label>
-    </ion-item>
-  </ion-list>
+<ion-list>
+  <ion-item lines="full" color="light">
+      <ion-label><b>Fruta</b></ion-label>
+      <ion-label slot="end" class="ion-text-right"><b>Precio</b></ion-label>
+  </ion-item>
+
+  <ion-item *ngFor="let fruta of resultados">
+    <ion-label>{{ fruta.nombre }}</ion-label>
+
+    <ion-input
+      slot="end"
+      type="number"
+      class="ion-text-right"
+      [(ngModel)]="fruta.precio"
+      (ionBlur)="actualizarFruta(fruta)">
+    </ion-input>
+
+    <ion-button 
+      slot="end" 
+      fill="clear" 
+      color="danger" 
+      (click)="confirmarEliminacion(fruta)">  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+    </ion-button>
+  </ion-item>
+</ion-list>
 
 </ion-content>

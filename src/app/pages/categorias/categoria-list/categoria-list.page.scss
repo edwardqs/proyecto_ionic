@@ -1,0 +1,20 @@
+.estado-activo {
+  --background: #d4edda;
+  --color: #155724;
+}
+
+.estado-inactivo {
+  --background: #f8d7da;
+  --color: #721c24;
+}
+
+.button-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.button-group ion-button {
+  flex: 1;
+  min-width: 80px;
+}

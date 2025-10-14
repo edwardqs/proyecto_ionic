@@ -1,0 +1,37 @@
+.status-badge {
+  font-size: 14px;
+  padding: 8px 16px;
+}
+
+.price-text {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--ion-color-success);
+}
+
+.stock-normal {
+  color: var(--ion-color-success);
+  font-weight: bold;
+}
+
+.stock-low {
+  color: var(--ion-color-warning);
+  font-weight: bold;
+}
+
+.stock-empty {
+  color: var(--ion-color-danger);
+  font-weight: bold;
+}
+
+ion-card {
+  margin: 16px;
+}
+
+ion-button {
+  margin-top: 8px;
+}
+
+.ion-text-center {
+  text-align: center;
+}
